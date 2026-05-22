@@ -1,0 +1,76 @@
+[
+  {
+    "id": 1,
+    "userId": "current_user",
+    "userName": "Ethan Brooks",
+    "type": "CYCLING",
+    "startTime": 1779205199393,
+    "durationSec": 4800,
+    "distanceKm": 24.5,
+    "avgSpeedKmH": 18.3,
+    "caloriesBurned": 620,
+    "elevationGainM": 150,
+    "routePointsString": "37.7749,-122.4194;37.7849,-122.4094;37.7949,-122.4194;37.8049,-122.4294",
+    "title": "Scenic Golden Gate Cruise",
+    "privacy": "PUBLIC",
+    "likesCount": 8,
+    "likedBy": [],
+    "commentsCount": 2,
+    "comments": [
+      {
+        "userName": "Coach Dave",
+        "text": "Incredible cadence Ethan! Keep it up.",
+        "timestamp": 1779205209393
+      },
+      {
+        "userName": "Rider Kate",
+        "text": "Windy today, great job pushing through!",
+        "timestamp": 1779205219393
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "userId": "current_user",
+    "userName": "Ethan Brooks",
+    "type": "WALKING",
+    "startTime": 1779291599393,
+    "durationSec": 2400,
+    "distanceKm": 4.2,
+    "avgSpeedKmH": 6.3,
+    "caloriesBurned": 180,
+    "elevationGainM": 45,
+    "routePointsString": "37.7649,-122.4394;37.7699,-122.4354;37.7719,-122.4294",
+    "title": "Lunch Walk through Mission District",
+    "privacy": "PUBLIC",
+    "likesCount": 4,
+    "likedBy": [],
+    "commentsCount": 0,
+    "comments": []
+  },
+  {
+    "id": 3,
+    "userId": "current_user",
+    "userName": "Ethan Brooks",
+    "type": "CYCLING",
+    "startTime": 1779367199393,
+    "durationSec": 1800,
+    "distanceKm": 10.8,
+    "avgSpeedKmH": 21.6,
+    "caloriesBurned": 310,
+    "elevationGainM": 85,
+    "routePointsString": "37.7449,-122.4494;37.7499,-122.4454;37.7549,-122.4494",
+    "title": "Commute to Downtown Office",
+    "privacy": "PUBLIC",
+    "likesCount": 2,
+    "likedBy": [],
+    "commentsCount": 1,
+    "comments": [
+      {
+        "userName": "Office Mate Sarah",
+        "text": "Ready for the meeting after this ride! 🚀",
+        "timestamp": 1779367204393
+      }
+    ]
+  }
+]

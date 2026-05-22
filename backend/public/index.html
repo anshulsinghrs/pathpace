@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PathPace REST API Engine & Dashboard</title>
+  <!-- Google Fonts for state-of-the-art modern typography -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #FF5722;
+      --primary-glow: rgba(255, 87, 34, 0.35);
+      --bg: #0D0E12;
+      --card-bg: rgba(26, 29, 38, 0.65);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --success: #10B981;
+      --success-glow: rgba(16, 185, 129, 0.2);
+      --code-bg: #08090C;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(255, 87, 34, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+        radial-gradient(at 50% 50%, rgba(99, 102, 241, 0.05) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(13, 14, 18, 0.7);
+      border-bottom: 1px solid var(--card-border);
+      padding: 1.25rem 2.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--primary) 0%, #FF8A65 100%);
+      color: white;
+      font-weight: 800;
+      padding: 0.5rem 0.8rem;
+      border-radius: 12px;
+      font-size: 1.25rem;
+      box-shadow: 0 4px 15px var(--primary-glow);
+      letter-spacing: 0.5px;
+    }
+
+    .logo-text {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #E5E7EB 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .server-status {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 0.4rem 1rem;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--success);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--success);
+      border-radius: 50%;
+      box-shadow: 0 0 10px var(--success);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(0.9); opacity: 0.6; }
+      50% { transform: scale(1.15); opacity: 1; box-shadow: 0 0 14px var(--success); }
+      100% { transform: scale(0.9); opacity: 0.6; }
+    }
+
+    main {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem;
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 2.5rem;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .glass-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(255, 87, 34, 0.2);
+      box-shadow: 0 16px 45px rgba(255, 87, 34, 0.05);
+    }
+
+    /* Stats Grid styling */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 1.25rem;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      transition: transform 0.2s ease;
+    }
+
+    .stat-box:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .stat-box.full-width {
+      grid-column: span 2;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .stat-highlight {
+      color: var(--primary);
+    }
+
+    .stat-secondary {
+      color: #6366F1;
+    }
+
+    .stat-accent {
+      color: var(--success);
+    }
+
+    /* Interactive API Section */
+    .endpoints-container {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      max-height: 700px;
+      overflow-y: auto;
+      padding-right: 0.5rem;
+    }
+
+    .endpoints-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    .endpoints-container::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 10px;
+    }
+    .endpoints-container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+    }
+
+    .endpoint-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+
+    .endpoint-card:hover {
+      border-color: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .endpoint-header {
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .endpoint-badge-route {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .method-badge {
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+
+    .method-badge.get {
+      background: rgba(59, 130, 246, 0.15);
+      color: #3B82F6;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .method-badge.post {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .method-badge.put {
+      background: rgba(245, 158, 11, 0.15);
+      color: #F59E0B;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .method-badge.delete {
+      background: rgba(239, 68, 68, 0.15);
+      color: #EF4444;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .route-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #E5E7EB;
+    }
+
+    .endpoint-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .endpoint-details {
+      padding: 1.25rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(0, 0, 0, 0.15);
+      display: none;
+    }
+
+    .endpoint-details.active {
+      display: block;
+    }
+
+    /* Sandbox Form controls */
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+    }
+
+    .form-input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: white;
+      font-size: 0.9rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 8px rgba(255, 87, 34, 0.15);
+    }
+
+    .sandbox-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 1.25rem;
+    }
+
+    .btn {
+      padding: 0.5rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 4px 10px rgba(255, 87, 34, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(255, 87, 34, 0.3);
+    }
+
+    /* Terminal Console styling */
+    .console-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .console-header {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--card-border);
+      border-bottom: none;
+      padding: 0.75rem 1.5rem;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .console-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .console-dot {
+      width: 6px;
+      height: 6px;
+      background-color: var(--primary);
+      border-radius: 50%;
+    }
+
+    .console-body {
+      flex: 1;
+      background-color: var(--code-bg);
+      border: 1px solid var(--card-border);
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      padding: 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: #34D399;
+      overflow-y: auto;
+      max-height: 630px;
+      min-height: 400px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      box-shadow: inset 0 4px 20px rgba(0, 0, 0, 0.6);
+    }
+
+    .console-placeholder {
+      color: #4B5563;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 350px;
+      gap: 1rem;
+      text-align: center;
+    }
+
+    .console-icon {
+      font-size: 2.5rem;
+      color: #1F2937;
+    }
+
+    /* Response metadata indicators */
+    .response-meta {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.8rem;
+    }
+
+    .meta-badge {
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .meta-badge.status-ok {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .meta-badge.status-err {
+      background: rgba(239, 68, 68, 0.1);
+      color: #EF4444;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+    }
+
+    .meta-badge.time {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    footer {
+      border-top: 1px solid var(--card-border);
+      padding: 1.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: rgba(13, 14, 18, 0.4);
+      margin-top: auto;
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-container">
+      <div class="logo-badge">PP</div>
+      <div class="logo-text">PathPace REST Engine</div>
+    </div>
+    <div class="server-status">
+      <div class="status-dot"></div>
+      <span>API System Online</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT PANEL: Stats & Endpoint Explorer -->
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+      
+      <!-- Server Stats Card -->
+      <div class="glass-card">
+        <h2 class="section-title">
+          <span style="color: var(--primary);">📊</span> Real-Time Analytics
+        </h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">Active Athletes</span>
+            <span class="stat-value stat-highlight" id="stat-users">--</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Activities Tracked</span>
+            <span class="stat-value stat-secondary" id="stat-activities">--</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">All-Time Mobility</span>
+            <span class="stat-value stat-accent" id="stat-dist">-- km</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Calories Burned</span>
+            <span class="stat-value" id="stat-cal" style="color: #F59E0B;">-- kcal</span>
+          </div>
+          <div class="stat-box full-width">
+            <span class="stat-label">Engine Live Uptime</span>
+            <span class="stat-value" id="stat-uptime" style="font-family: 'JetBrains Mono', monospace; font-size: 1.4rem;">00:00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Endpoint Selector -->
+      <div class="glass-card" style="flex: 1;">
+        <h2 class="section-title">
+          <span style="color: var(--primary);">📡</span> Endpoint Explorer
+        </h2>
+        <div class="endpoints-container">
+          
+          <!-- GET /api/activities/feed -->
+          <div class="endpoint-card">
+            <div class="endpoint-header" onclick="toggleEndpoint('get-feed')">
+              <div class="endpoint-badge-route">
+                <span class="method-badge get">GET</span>
+                <span class="route-text">/api/activities/feed</span>
+              </div>
+              <span class="endpoint-desc">Load Public Social Feed</span>
+            </div>
+            <div class="endpoint-details" id="details-get-feed">
+              <div class="form-group">
+                <span class="form-label">Authorization Token (Optional)</span>
+                <input type="text" class="form-input" id="token-get-feed" placeholder="Bearer jwt_token_string...">
+              </div>
+              <div class="sandbox-actions">
+                <button class="btn btn-primary" onclick="testEndpoint('GET', '/api/activities/feed', 'get-feed')">Send Request</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- POST /api/auth/register -->
+          <div class="endpoint-card">
+            <div class="endpoint-header" onclick="toggleEndpoint('post-register')">
+              <div class="endpoint-badge-route">
+                <span class="method-badge post">POST</span>
+                <span class="route-text">/api/auth/register</span>
+              </div>
+              <span class="endpoint-desc">Register Athlete Account</span>
+            </div>
+            <div class="endpoint-details" id="details-post-register">
+              <div class="form-group">
+                <span class="form-label">Full Name</span>
+                <input type="text" class="form-input" id="name-register" value="Rider Kate">
+              </div>
+              <div class="form-group">
+                <span class="form-label">Email Address</span>
+                <input type="email" class="form-input" id="email-register" value="kate.pace@pathpace.com">
+              </div>
+              <div class="form-group">
+                <span class="form-label">Preferred Activity</span>
+                <input type="text" class="form-input" id="sport-register" value="CYCLING">
+              </div>
+              <div class="sandbox-actions">
+                <button class="btn btn-primary" onclick="testRegister()">Send Request</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- POST /api/auth/login -->
+          <div class="endpoint-card">
+            <div class="endpoint-header" onclick="toggleEndpoint('post-login')">
+              <div class="endpoint-badge-route">
+                <span class="method-badge post">POST</span>
+                <span class="route-text">/api/auth/login</span>
+              </div>
+              <span class="endpoint-desc">Log In & Generate JWT</span>
+            </div>
+            <div class="endpoint-details" id="details-post-login">
+              <div class="form-group">
+                <span class="form-label">Email Address</span>
+                <input type="email" class="form-input" id="email-login" value="ethan.brooks@pathpace.com">
+              </div>
+              <div class="form-group">
+                <span class="form-label">Password</span>
+                <input type="password" class="form-input" id="pass-login" value="default123">
+              </div>
+              <div class="sandbox-actions">
+                <button class="btn btn-primary" onclick="testLogin()">Send Request</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET /api/users/profile -->
+          <div class="endpoint-card">
+            <div class="endpoint-header" onclick="toggleEndpoint('get-profile')">
+              <div class="endpoint-badge-route">
+                <span class="method-badge get">GET</span>
+                <span class="route-text">/api/users/profile</span>
+              </div>
+              <span class="endpoint-desc">Fetch Current Athlete Profile</span>
+            </div>
+            <div class="endpoint-details" id="details-get-profile">
+              <div class="form-group">
+                <span class="form-label">User ID Bypass Header</span>
+                <input type="text" class="form-input" id="header-profile" value="current_user">
+              </div>
+              <div class="sandbox-actions">
+                <button class="btn btn-primary" onclick="testProfile()">Send Request</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- POST /api/activities -->
+          <div class="endpoint-card">
+            <div class="endpoint-header" onclick="toggleEndpoint('post-activity')">
+              <div class="endpoint-badge-route">
+                <span class="method-badge post">POST</span>
+                <span class="route-text">/api/activities</span>
+              </div>
+              <span class="endpoint-desc">Upload New Activity</span>
+            </div>
+            <div class="endpoint-details" id="details-post-activity">
+              <div class="form-group">
+                <span class="form-label">Title</span>
+                <input type="text" class="form-input" id="act-title" value="Morning Speed Run">
+              </div>
+              <div class="form-group">
+                <span class="form-label">Type</span>
+                <input type="text" class="form-input" id="act-type" value="WALKING">
+              </div>
+              <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                <div>
+                  <span class="form-label">Distance (km)</span>
+                  <input type="number" class="form-input" id="act-dist" value="5.8" step="0.1">
+                </div>
+                <div>
+                  <span class="form-label">Duration (sec)</span>
+                  <input type="number" class="form-input" id="act-dur" value="1800">
+                </div>
+              </div>
+              <div class="sandbox-actions">
+                <button class="btn btn-primary" onclick="testPostActivity()">Send Request</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET /api/challenges -->
+          <div class="endpoint-card">
+            <div class="endpoint-header" onclick="toggleEndpoint('get-challenges')">
+              <div class="endpoint-badge-route">
+                <span class="method-badge get">GET</span>
+                <span class="route-text">/api/challenges</span>
+              </div>
+              <span class="endpoint-desc">Retrieve Active Challenges</span>
+            </div>
+            <div class="endpoint-details" id="details-get-challenges">
+              <div class="sandbox-actions">
+                <button class="btn btn-primary" onclick="testEndpoint('GET', '/api/challenges', 'get-challenges')">Send Request</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL: API Console -->
+    <div class="console-container">
+      <div class="console-header">
+        <div class="console-title">
+          <div class="console-dot"></div>
+          <span>JSON Terminal Response</span>
+        </div>
+        <button class="btn" style="background: rgba(255,255,255,0.05); color: var(--text-muted); padding: 0.3rem 0.7rem; border-radius: 6px;" onclick="clearConsole()">Clear</button>
+      </div>
+      <div class="console-body" id="api-console">
+        <div class="console-placeholder" id="console-placeholder">
+          <div class="console-icon">💾</div>
+          <p style="font-weight: 600; color: #4B5563;">Send an API request from the explorer to see the response payload here.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>PathPace Mobile Engine &copy; 2026. Made with ❤️ for fitness exploration.</p>
+  </footer>
+
+  <script>
+    // Expand/Collapse endpoints
+    let activeEndpointId = null;
+    function toggleEndpoint(id) {
+      const el = document.getElementById(`details-${id}`);
+      if (activeEndpointId && activeEndpointId !== id) {
+        document.getElementById(`details-${activeEndpointId}`).classList.remove('active');
+      }
+      el.classList.toggle('active');
+      activeEndpointId = el.classList.contains('active') ? id : null;
+    }
+
+    function clearConsole() {
+      document.getElementById('api-console').innerHTML = `
+        <div class="console-placeholder" id="console-placeholder">
+          <div class="console-icon">💾</div>
+          <p style="font-weight: 600; color: #4B5563;">Send an API request from the explorer to see the response payload here.</p>
+        </div>
+      `;
+    }
+
+    function renderConsoleResponse(status, time, data) {
+      const consoleEl = document.getElementById('api-console');
+      const isOk = status >= 200 && status < 300;
+      const badgeClass = isOk ? 'status-ok' : 'status-err';
+      
+      let prettyJson = JSON.stringify(data, null, 2);
+
+      consoleEl.innerHTML = `
+        <div class="response-meta">
+          <span class="meta-badge ${badgeClass}">Status: ${status}</span>
+          <span class="meta-badge time">Latency: ${time}ms</span>
+        </div>
+        <div style="color: ${isOk ? '#34D399' : '#F87171'}">${prettyJson}</div>
+      `;
+    }
+
+    // API Service caller
+    async function testEndpoint(method, route, idPrefix) {
+      const startTime = Date.now();
+      const tokenInput = document.getElementById(`token-${idPrefix}`);
+      const token = tokenInput ? tokenInput.value : '';
+
+      const headers = {
+        'Content-Type': 'application/json'
+      };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
+      try {
+        const response = await fetch(route, { method, headers });
+        const data = await response.json();
+        const latency = Date.now() - startTime;
+        renderConsoleResponse(response.status, latency, data);
+        fetchStats(); // Update dashboard on mutations
+      } catch (err) {
+        renderConsoleResponse(500, Date.now() - startTime, { error: 'Failed to connect to backend engine.', detail: err.message });
+      }
+    }
+
+    async function testRegister() {
+      const startTime = Date.now();
+      const name = document.getElementById('name-register').value;
+      const email = document.getElementById('email-register').value;
+      const preferredActivity = document.getElementById('sport-register').value;
+
+      try {
+        const response = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, preferredActivity })
+        });
+        const data = await response.json();
+        renderConsoleResponse(response.status, Date.now() - startTime, data);
+        fetchStats();
+      } catch (err) {
+        renderConsoleResponse(500, Date.now() - startTime, { error: err.message });
+      }
+    }
+
+    async function testLogin() {
+      const startTime = Date.now();
+      const email = document.getElementById('email-login').value;
+      const password = document.getElementById('pass-login').value;
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await response.json();
+        renderConsoleResponse(response.status, Date.now() - startTime, data);
+        fetchStats();
+      } catch (err) {
+        renderConsoleResponse(500, Date.now() - startTime, { error: err.message });
+      }
+    }
+
+    async function testProfile() {
+      const startTime = Date.now();
+      const userId = document.getElementById('header-profile').value;
+
+      try {
+        const response = await fetch('/api/users/profile', {
+          method: 'GET',
+          headers: { 
+            'Content-Type': 'application/json',
+            'User-Id': userId
+          }
+        });
+        const data = await response.json();
+        renderConsoleResponse(response.status, Date.now() - startTime, data);
+      } catch (err) {
+        renderConsoleResponse(500, Date.now() - startTime, { error: err.message });
+      }
+    }
+
+    async function testPostActivity() {
+      const startTime = Date.now();
+      const title = document.getElementById('act-title').value;
+      const type = document.getElementById('act-type').value;
+      const distanceKm = document.getElementById('act-dist').value;
+      const durationSec = document.getElementById('act-dur').value;
+
+      try {
+        const response = await fetch('/api/activities', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'User-Id': 'current_user' // bypass using seeded user directly for explorer convenience
+          },
+          body: JSON.stringify({ title, type, distanceKm, durationSec })
+        });
+        const data = await response.json();
+        renderConsoleResponse(response.status, Date.now() - startTime, data);
+        fetchStats();
+      } catch (err) {
+        renderConsoleResponse(500, Date.now() - startTime, { error: err.message });
+      }
+    }
+
+    // Stats Loader
+    async function fetchStats() {
+      try {
+        const res = await fetch('/api/stats');
+        const data = await res.json();
+        
+        document.getElementById('stat-users').innerText = data.totalUsers;
+        document.getElementById('stat-activities').innerText = data.totalActivities;
+        document.getElementById('stat-dist').innerText = `${data.totalDistanceKm} km`;
+        document.getElementById('stat-cal').innerText = `${data.totalCalories} kcal`;
+      } catch (e) {
+        console.error("Error updating statistics widgets:", e);
+      }
+    }
+
+    // Live Uptime Counter
+    let currentUptimeSec = 0;
+    async function initUptime() {
+      try {
+        const res = await fetch('/api/stats');
+        const data = await res.json();
+        currentUptimeSec = data.uptimeSec;
+      } catch (e) {
+        currentUptimeSec = 0;
+      }
+
+      setInterval(() => {
+        currentUptimeSec++;
+        const hrs = String(Math.floor(currentUptimeSec / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((currentUptimeSec % 3600) / 60)).padStart(2, '0');
+        const secs = String(currentUptimeSec % 60).padStart(2, '0');
+        document.getElementById('stat-uptime').innerText = `${hrs}:${mins}:${secs}`;
+      }, 1000);
+    }
+
+    fetchStats();
+    initUptime();
+  </script>
+</body>
+</html>

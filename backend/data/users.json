@@ -1,0 +1,19 @@
+[
+  {
+    "id": "current_user",
+    "name": "Ethan Brooks",
+    "email": "ethan.brooks@pathpace.com",
+    "password": "$2a$10$T87sE9R7sE9R7sE9R7sE9OuK8Z87sE9R7sE9R7sE9R7sE9R7sE9R7",
+    "bio": "Passionate cyclist and commuter. Training for the Big Sur annual cycle sprint. 🚲",
+    "age": 29,
+    "gender": "Male",
+    "city": "San Francisco, CA",
+    "fitnessLevel": "Athletic",
+    "preferredActivity": "CYCLING",
+    "xp": 350,
+    "level": 3,
+    "isPremium": false,
+    "profilePhotoUrl": "",
+    "joinedAt": 1778513999392
+  }
+]

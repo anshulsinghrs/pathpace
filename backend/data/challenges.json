@@ -1,0 +1,38 @@
+[
+  {
+    "id": "challenge_weekly_cycle",
+    "userId": "current_user",
+    "title": "Weekly Century Climb",
+    "description": "Cycle 50 total kilometers this week to level up your aerobic fitness stamina and earn the Climb Master badge.",
+    "targetDistance": 50,
+    "currentDistance": 35.3,
+    "deadline": 1779723599394,
+    "isCompleted": false,
+    "type": "DISTANCE_CYCLING",
+    "category": "CYCLING"
+  },
+  {
+    "id": "challenge_daily_walk",
+    "userId": "current_user",
+    "title": "Urban Explorer Streak",
+    "description": "Walk or run 10 kilometers to maintain your movement habit. Ideal for low-intensity recovery.",
+    "targetDistance": 10,
+    "currentDistance": 4.2,
+    "deadline": 1779550799394,
+    "isCompleted": false,
+    "type": "DISTANCE_WALKING",
+    "category": "WALKING"
+  },
+  {
+    "id": "challenge_global_ride",
+    "userId": "current_user",
+    "title": "Global Coast Rider Special",
+    "description": "Participate with riders worldwide to accumulate distance. Goal: 100km total cycling activity.",
+    "targetDistance": 100,
+    "currentDistance": 35.3,
+    "deadline": 1780414799394,
+    "isCompleted": false,
+    "type": "DISTANCE_CYCLING",
+    "category": "CYCLING"
+  }
+]
